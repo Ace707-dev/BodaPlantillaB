@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="resources/fotos-portada/seccion.css">
+<script src="resources/fotos-portada/disponibilidad.js" defer></script>
+<script src="resources/fotos-portada/seccion.js" defer></script>
 </head>
 <body>
 
@@ -280,9 +283,7 @@ END:VCALENDAR`;
   let backendAwake = false;
   function wakeUpBackend() {
     if (backendAwake) return;
-    fetch(`${API_URL}/health`)
-      .then(() => { backendAwake = true; })
-      .catch(() => {});
+    photoUploadAvailability.check(API_URL).then((status) => { backendAwake = status !== null; });
   }
   
   window.addEventListener('DOMContentLoaded', wakeUpBackend);
@@ -384,12 +385,54 @@ END:VCALENDAR`;
   tick(); setInterval(tick, 1000);
 })();
 </script>
-<div style="background-color: #e9e3dc; padding: 20px 0; text-align: center;">
-  <img
-    src="todo-junto-cnadadoArtboard-15.png"
-    alt="Créditos"
-    style="max-width: 100%; width: 100%; height: auto;"
-  >
+<!-- Fotos de los invitados -->
+<div class="photo-reveal is-locked">
+<div class="photo-reveal__teaser">
+  <div class="photo-reveal__gate">
+    <video class="photo-reveal__clip" width="960" height="540" preload="none" muted playsinline aria-hidden="true"
+      poster="resources/fotos-portada/candado.jpg" data-src="resources/fotos-portada/candado.mp4"></video>
+    <div class="photo-reveal__notice">
+      <p id="photo-opening-status" role="status">Consultando la apertura de las fotos…</p>
+      <button id="photo-opening-retry" type="button" hidden>Consultar de nuevo</button>
+    </div>
+  </div>
+</div>
+<section class="photo-invite" id="fotos-invitados" aria-labelledby="photo-invite-title">
+  <h2 class="photo-invite__heading" id="photo-invite-title">
+    <span class="photo-invite__script">Nuestra historia</span>
+    desde sus miradas
+  </h2>
+  <p class="photo-invite__intro">
+    Comparte las fotografías y momentos que vives con nosotros durante este día
+    <span class="photo-invite__script">tan especial</span>
+  </p>
+  <div class="photo-invite__frames">
+    <div class="photo-invite__frame photo-invite__frame--center">
+      <img class="photo-invite__placeholder" src="resources/fotos-portada/central.png" width="636" height="740" alt="" loading="lazy">
+      <div class="photo-invite__opening" data-photo-opening></div>
+    </div>
+    <div class="photo-invite__frame photo-invite__frame--left">
+      <picture>
+        <source media="(max-width: 600px)" srcset="resources/fotos-portada/izquierda-suave.png">
+        <img class="photo-invite__placeholder" src="resources/fotos-portada/izquierda.png" width="653" height="750" alt="" loading="lazy">
+      </picture>
+      <div class="photo-invite__opening" data-photo-opening></div>
+    </div>
+    <div class="photo-invite__frame photo-invite__frame--right">
+      <picture>
+        <source media="(max-width: 600px)" srcset="resources/fotos-portada/derecha-suave.png">
+        <img class="photo-invite__placeholder" src="resources/fotos-portada/derecha.png" width="591" height="750" alt="" loading="lazy">
+      </picture>
+      <div class="photo-invite__opening" data-photo-opening></div>
+    </div>
+    <a class="photo-invite__button" id="photo-upload-link" href="./fotos.html" aria-label="Subir mis fotos">
+      <span class="photo-invite__button-art">
+        <img src="resources/fotos-portada/boton.png" width="637" height="286" alt="" loading="lazy">
+      </span>
+    </a>
+    <a class="photo-invite__button photo-invite__view" id="photo-gallery-link" href="./fotos.html#galeria" hidden>Ver galería</a>
+  </div>
+</section>
 </div>
 
 <div style="background-color: #e9e3dc; padding: 20px 0; text-align: center;">

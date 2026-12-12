@@ -1,0 +1,273 @@
+.photo-reveal {
+  --reveal-paper: #e9e6db;
+  position: relative;
+  isolation: isolate;
+  background: var(--reveal-paper);
+}
+
+.photo-reveal__teaser {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .36s ease, visibility 0s .36s;
+}
+
+.photo-reveal.is-locked .photo-reveal__teaser {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+
+.photo-reveal__gate {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
+.photo-reveal__notice {
+  margin: -1.5rem 1.25rem 0;
+  color: var(--ink);
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+.photo-reveal__notice p {
+  max-width: 45ch;
+  margin: 0 auto .65rem;
+}
+
+.photo-reveal__notice button {
+  padding: .6rem 1rem;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.photo-reveal__clip {
+  display: block;
+  width: min(100%, 54rem);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  mask-image: radial-gradient(ellipse closest-side, #000 72%, transparent 100%);
+}
+
+.photo-invite {
+  overflow: hidden;
+  padding: clamp(2.75rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.75rem);
+  background: var(--reveal-paper);
+  color: var(--ink);
+  text-align: center;
+  font-family: "Perfect Romantic", Georgia, serif;
+  transition: opacity .36s ease;
+}
+
+.photo-reveal.is-locked .photo-invite {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.photo-invite__heading {
+  margin: 0 auto;
+  padding: 0 1rem;
+  font-size: clamp(2.4rem, 6.7vw, 4.25rem);
+  font-weight: 400;
+  line-height: .98;
+}
+
+.photo-invite__script {
+  font-family: "Hearth Stone", cursive;
+}
+
+.photo-invite__heading .photo-invite__script {
+  display: block;
+  font-size: 1.17em;
+}
+
+.photo-invite__intro {
+  width: min(78%, 34rem);
+  margin: clamp(1rem, 2.7vw, 1.75rem) auto clamp(1rem, 3.3vw, 1.75rem);
+  padding: 0 .5rem;
+  font-size: clamp(1.3rem, 4.55vw, 2rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.photo-invite__intro .photo-invite__script {
+  margin-inline-start: .12em;
+  white-space: nowrap;
+}
+
+.photo-invite__frames {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 54rem);
+  aspect-ratio: 1.79;
+  margin: auto;
+}
+
+.photo-invite__frame {
+  position: absolute;
+  margin: 0;
+}
+
+.photo-invite__frame picture,
+.photo-invite__placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-invite__frame--center {
+  z-index: 1;
+  top: -9%;
+  left: 28%;
+  width: 47%;
+  --opening: polygon(16% 12.8%, 76.15% 12.8%, 76.25% 37%, 75.7% 53.5%, 74.8% 60.7%, 73.7% 67.3%, 15.55% 67%, 16% 44%);
+  --photo-x: 46%;
+  --photo-y: 40%;
+  --photo-width: 62%;
+  --photo-height: 56%;
+  --photo-angle: 0deg;
+}
+
+.photo-invite__frame--left {
+  top: 9%;
+  left: -1.8%;
+  width: 49%;
+  --opening: polygon(11.9% 15.1%, 67.85% 7.7%, 76.65% 58.7%, 20.5% 66.05%);
+  --photo-x: 44.3%;
+  --photo-y: 36.9%;
+  --photo-width: 58%;
+  --photo-height: 52%;
+  --photo-angle: -8.55deg;
+}
+
+.photo-invite__frame--right {
+  top: 9%;
+  right: -.3%;
+  width: 45%;
+  --opening: polygon(25.55% 8.35%, 87.65% 14.5%, 79.5% 65.6%, 17.45% 59.45%);
+  --photo-x: 52.55%;
+  --photo-y: 37%;
+  --photo-width: 64%;
+  --photo-height: 52.5%;
+  --photo-angle: 7.1deg;
+}
+
+.photo-invite__opening {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: var(--opening);
+}
+
+.photo-invite__opening img {
+  position: absolute;
+  display: block;
+  top: var(--photo-y);
+  left: var(--photo-x);
+  width: var(--photo-width);
+  height: var(--photo-height);
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(var(--photo-angle));
+}
+
+.photo-invite__frame--left .photo-invite__opening img,
+.photo-invite__frame--right .photo-invite__opening img {
+  filter: grayscale(1);
+}
+
+.photo-invite__button {
+  position: absolute;
+  z-index: 2;
+  top: 82%;
+  left: 50%;
+  width: 42%;
+  aspect-ratio: 3.5;
+  transform: translateX(-50%);
+  border-radius: 12px;
+}
+
+.photo-invite__button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.photo-invite__view:not([hidden]) {
+  display: grid;
+  place-items: center;
+  padding: .65rem;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--khaki);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  text-decoration: none;
+}
+
+.photo-invite__button-art {
+  position: absolute;
+  inset: -6% -4% -12%;
+  overflow: hidden;
+}
+
+.photo-invite__button-art img {
+  position: absolute;
+  top: -32%;
+  left: -7%;
+  width: 116%;
+  height: auto;
+}
+
+@media (max-width: 600px) {
+  .photo-reveal__clip {
+    width: min(126%, 34rem);
+  }
+
+  .photo-invite__frames {
+    aspect-ratio: 1.12;
+  }
+
+  .photo-invite__frame--center {
+    top: -9%;
+    left: 11%;
+    width: 83%;
+  }
+
+  .photo-invite__frame--left {
+    top: 9%;
+    left: -23%;
+    width: 74%;
+  }
+
+  .photo-invite__frame--right {
+    top: 9%;
+    right: -22%;
+    width: 73%;
+  }
+
+  .photo-invite__frame--left .photo-invite__opening img,
+  .photo-invite__frame--right .photo-invite__opening img {
+    filter: grayscale(1) contrast(.46) brightness(1.27);
+  }
+
+  .photo-invite__button {
+    top: 88%;
+    width: 68%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-invite, .photo-reveal__teaser {
+    transition: none;
+  }
+}

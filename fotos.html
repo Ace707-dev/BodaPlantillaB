@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Comparte tus fotografías de la boda de Beatriz y Josué.">
+  <title>Fotos de la boda · Beatriz y Josué</title>
+  <style>
+    @font-face {
+      font-family: "Perfect Romantic";
+      src: url("./resources/fonts/perfect_romantic/PerfectRomantic-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --paper: #f4f0e9;
+      --ink: #253245;
+      --muted: #555f6b;
+      --line: #c8c1b4;
+      --accent: #26374b;
+      --error: #9b342c;
+      font-family: Georgia, serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        linear-gradient(#f4f0e98c, #f4f0e98c),
+        var(--paper) url("./resources/galeria/papel.webp") center top / 68rem auto repeat;
+    }
+    img { display: block; width: 100%; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #a56e31; outline-offset: 4px; }
+
+    .cover {
+      display: grid;
+      position: relative;
+      isolation: isolate;
+      min-height: 31rem;
+      min-height: clamp(31rem, 72svh, 48rem);
+      padding: 6rem 1.25rem 3rem;
+      place-items: center;
+      color: white;
+      background: #343434;
+      text-align: center;
+    }
+
+    .cover__photo, .cover::after {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .cover__photo { object-fit: cover; object-position: 50% 50%; }
+    .cover::after {
+      content: "";
+      background: linear-gradient(180deg, #100c1026, #100c1087 38%, #100c1087 64%, #100c1026);
+    }
+    .cover__back { position: absolute; top: 1.5rem; left: clamp(1.25rem, 5vw, 4.5rem); }
+    .cover__names {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(.35rem, 1.3vw, 1.25rem);
+      width: min(100%, 26rem);
+      margin: 0 auto clamp(.65rem, 2vw, 1.35rem);
+      font: 400 clamp(1.15rem, 2.8vw, 1.85rem)/1 "Perfect Romantic", Georgia, serif;
+    }
+
+    .cover__names img {
+      width: 46%;
+      height: auto;
+      /* Build up the translucent strokes so they read against the photograph. */
+      filter: brightness(0) invert(1)
+        drop-shadow(0 0 0 white) drop-shadow(0 0 0 white)
+        drop-shadow(0 0 0 white) drop-shadow(0 0 0 white)
+        drop-shadow(0 1px 3px #0b1421b3);
+    }
+
+    .cover__names img:last-child { width: 39%; }
+    .cover h1 { margin: 0; font: 400 clamp(3rem, 8vw, 7rem)/.98 "Perfect Romantic", Georgia, serif; }
+    .cover__actions { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+    .cover__back, .button {
+      font: 700 .72rem/1.35 Arial, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 2.85rem;
+      align-items: center;
+      justify-content: center;
+      padding: .75rem 1.25rem;
+      border: 1px solid var(--accent);
+      color: white;
+      background: var(--accent);
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .button:disabled { opacity: .55; cursor: default; }
+    .button--light { color: var(--accent); background: transparent; }
+    .cover .button { border-color: white; }
+    .cover .button--light { color: white; background: #0b142140; }
+    .cover .button--solid { color: var(--accent); background: white; }
+    .button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+    main { width: min(68rem, 100% - 2.5rem); margin: auto; }
+    section { scroll-margin-top: 1.25rem; }
+    .upload { display: grid; grid-template-columns: .75fr 1fr; gap: clamp(1.5rem, 7vw, 6rem); padding: clamp(2.5rem, 7vw, 5rem) 0; }
+    h2 { margin: 0 0 .75rem; font: 400 clamp(2rem, 4.5vw, 3.35rem)/1 "Perfect Romantic", Georgia, serif; }
+    .intro { max-width: 30ch; margin: 0; color: var(--muted); line-height: 1.5; }
+    fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
+    .field-label { display: block; margin-bottom: .45rem; }
+    #guest-name { width: 100%; min-height: 2.85rem; padding: .6rem .8rem; border: 1px solid var(--line); background: #fffaf4; color: var(--ink); }
+    .picker { margin-top: 1rem; padding: 1rem; border: 1px dashed var(--line); }
+    .hint { margin: .65rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+    .previews, .gallery__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; gap: .8rem; }
+    .previews { margin: 1rem 0; max-height: 28rem; overflow: auto; padding: .2rem .35rem .2rem 0; }
+    .preview { min-width: 0; }
+    .preview__image { aspect-ratio: 1; object-fit: cover; background: #e1dbd0; }
+    .preview__name { display: block; overflow: hidden; margin-top: .45rem; text-overflow: ellipsis; white-space: nowrap; font-size: .84rem; }
+    .preview__status { min-height: 1.25em; margin: .25rem 0; font: .78rem/1.35 Arial, sans-serif; color: var(--muted); overflow-wrap: anywhere; }
+    .preview progress { width: 100%; height: .5rem; accent-color: var(--accent); }
+    .preview__remove { min-height: 2.1rem; padding: .25rem 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; cursor: pointer; }
+    .form-actions { margin-top: 1rem; }
+    .upload-panel {
+      margin-top: 1rem;
+      padding: .85rem 1rem;
+      border: 1px solid var(--line);
+      background: #fffaf4;
+    }
+    .upload-panel p { margin: 0; }
+    .upload-panel .status { margin-top: .4rem; }
+    .upload-panel progress { width: 100%; accent-color: var(--accent); }
+    .status { margin: .75rem 0 0; line-height: 1.45; }
+    .status:empty { margin: 0; }
+    .is-error { color: var(--error); }
+    .gallery { min-height: 11rem; padding: 2rem 0 4rem; border-top: 1px solid var(--line); }
+    .gallery__header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: start; justify-content: space-between; }
+    .gallery__grid { margin: 1.2rem 0; }
+    .gallery__grid a { display: block; }
+    .gallery__grid img { aspect-ratio: 4 / 5; object-fit: cover; background: #e1dbd0; }
+
+    .cover__tear {
+      position: absolute;
+      z-index: -1;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: clamp(2.25rem, 5.5vw, 5rem);
+      object-fit: cover;
+      object-position: center 72%;
+      transform: scaleY(-1);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    @media (max-width: 42rem) {
+      .upload { grid-template-columns: 1fr; }
+      .gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 23rem) {
+      .previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <img class="cover__photo" src="./resources/galeria/estrellas.webp" width="1600" height="900" alt="" fetchpriority="high">
+    <a class="cover__back" href="./">← Volver a la invitación</a>
+    <div>
+      <div class="cover__names" role="img" aria-label="Beatriz y Josué">
+        <img src="./resources/galeria/beatriz.webp" width="700" height="302" alt="">
+        <span aria-hidden="true">&amp;</span>
+        <img src="./resources/galeria/josue.webp" width="600" height="436" alt="">
+      </div>
+      <h1>Recuerdos<br>de la boda</h1>
+      <nav class="cover__actions" aria-label="Fotos de la boda">
+        <a class="button button--solid" href="#subir">Subir mis fotografías</a>
+        <a class="button button--light" id="open-gallery" href="#galeria">Ver galería</a>
+      </nav>
+    </div>
+    <img class="cover__tear" src="./resources/galeria/papel-rasgado.webp" width="1440" height="810" alt="">
+  </header>
+
+  <main>
+    <section class="upload" id="subir" aria-labelledby="upload-title">
+      <div>
+        <h2 id="upload-title">Comparte tus fotos</h2>
+        <p class="intro">¿Capturaste un momento especial? Compártelo con nosotros.</p>
+        <p class="status" id="photo-availability" role="status">Consultando la apertura de las fotos…</p>
+        <button class="button button--light" id="photo-availability-retry" type="button" hidden>Consultar de nuevo</button>
+      </div>
+      <form id="upload-form" hidden>
+        <fieldset id="upload-fields">
+          <label class="field-label" for="guest-name">Tu nombre</label>
+          <input id="guest-name" name="guestName" autocomplete="name" maxlength="80" required>
+          <div class="picker">
+            <input id="photos" type="file" accept="image/*,.heic,.heif" multiple hidden>
+            <button class="button button--light" id="choose-photos" type="button" aria-describedby="photo-limit">Elegir fotos</button>
+            <p class="hint" id="photo-limit">Hasta 50 fotos por selección.</p>
+          </div>
+          <div class="form-actions">
+            <button class="button" id="upload-button" type="submit" disabled>Subir fotos</button>
+          </div>
+          <div class="upload-panel" id="upload-panel" hidden>
+            <p id="upload-count"></p>
+            <progress id="upload-progress" aria-label="Progreso general de subida" value="0" max="1" hidden></progress>
+            <p class="status" id="upload-status" role="status"></p>
+          </div>
+          <ul class="previews" id="previews" aria-label="Fotos seleccionadas" hidden></ul>
+        </fieldset>
+        <noscript><p>Activa JavaScript para preparar y subir tus fotos.</p></noscript>
+      </form>
+    </section>
+
+    <section class="gallery" id="galeria" aria-labelledby="gallery-title">
+      <div class="gallery__header">
+        <h2 id="gallery-title">Galería</h2>
+        <button class="button button--light" id="gallery-button" type="button">Cargar fotos</button>
+      </div>
+      <p class="status" id="gallery-status" role="status"></p>
+      <ul class="gallery__grid" id="gallery-grid" aria-label="Fotos compartidas" hidden></ul>
+      <button class="button button--light" id="gallery-more" type="button" hidden>Ver más fotos</button>
+    </section>
+  </main>
+
+  <template id="preview-template">
+    <li class="preview">
+      <img class="preview__image" alt="" loading="lazy" decoding="async" hidden>
+      <span class="preview__name"></span>
+      <p class="preview__status"></p>
+      <progress max="100" hidden></progress>
+      <button class="preview__remove" type="button">Quitar</button>
+    </li>
+  </template>
+
+  <script src="./resources/fotos-portada/disponibilidad.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+      const api = local ? 'http://localhost:3000' : 'https://bodabackend-zkkj.onrender.com';
+      const maxPhotos = 50;
+      const signingBatchSize = 10;
+      const maxParallelUploads = 2;
+      const maxJpegBytes = 5_000_000;
+      const galleryPageSize = 12;
+      const byId = (id) => document.getElementById(id);
+      const form = byId('upload-form');
+      const fields = byId('upload-fields');
+      const availabilityStatus = byId('photo-availability');
+      const availabilityRetry = byId('photo-availability-retry');
+      const guestName = byId('guest-name');
+      const input = byId('photos');
+      const previews = byId('previews');
+      const uploadButton = byId('upload-button');
+      const uploadPanel = byId('upload-panel');
+      const uploadCount = byId('upload-count');
+      const uploadProgress = byId('upload-progress');
+      const uploadStatus = byId('upload-status');
+      const galleryButton = byId('gallery-button');
+      const galleryStatus = byId('gallery-status');
+      const galleryGrid = byId('gallery-grid');
+      const galleryMore = byId('gallery-more');
+      let photos = [];
+      let busy = false;
+      let uploadAvailable = false;
+      let uploadStarted = false;
+      let heicDecoder;
+      let galleryRequest;
+      let galleryUrls = [];
+      let galleryLoaded = false;
+      let renderedPhotos = 0;
+
+      function showStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle('is-error', isError);
+      }
+
+      function updateControls() {
+        fields.disabled = busy || !uploadAvailable;
+        previews.hidden = photos.length === 0;
+        const pending = photos.filter((photo) => !photo.uploaded).length;
+        uploadButton.disabled = busy || !uploadAvailable || pending === 0;
+        uploadButton.textContent = !busy && uploadStarted && pending
+          ? `Reintentar ${pending} ${pending === 1 ? 'foto' : 'fotos'}`
+          : 'Subir fotos';
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const uploaded = photos.filter((photo) => photo.uploaded).length;
+        uploadCount.textContent = uploadStarted
+          ? `${uploaded} de ${photos.length} fotos subidas`
+          : `${photos.length} ${photos.length === 1 ? 'foto seleccionada' : 'fotos seleccionadas'}`;
+        uploadProgress.hidden = !uploadStarted;
+        uploadProgress.max = Math.max(photos.length, 1);
+        uploadProgress.value = uploaded;
+      }
+
+      function showUploadStatus(message, isError = false) {
+        uploadPanel.hidden = !message && photos.length === 0;
+        showStatus(uploadStatus, message, isError);
+      }
+
+      function showUploadResult(error = '') {
+        const remaining = photos.filter((photo) => !photo.uploaded).length;
+        const summary = remaining
+          ? `${remaining} ${remaining === 1 ? 'foto pendiente' : 'fotos pendientes'}. Puedes reintentar.`
+          : 'Se subieron todas tus fotos.';
+        showUploadStatus(error || summary, remaining > 0);
+      }
+
+      async function checkAvailability(refresh = false) {
+        availabilityRetry.hidden = true;
+        showStatus(availabilityStatus, 'Consultando la apertura de las fotos…');
+        const state = await photoUploadAvailability.check(api, refresh);
+        uploadAvailable = state?.phase === 'open';
+        form.hidden = !uploadAvailable;
+        updateControls();
+
+        if (uploadAvailable) {
+          showStatus(availabilityStatus, '');
+        } else if (state?.phase === 'scheduled') {
+          showStatus(availabilityStatus, photoUploadAvailability.openingMessage(state.opensAt));
+        } else if (state?.phase === 'closed') {
+          showStatus(availabilityStatus, 'La subida de fotos ya cerró. Puedes seguir viendo la galería.');
+        } else {
+          showStatus(availabilityStatus, 'No se pudo consultar cuándo abren las fotos.', true);
+          availabilityRetry.hidden = false;
+        }
+
+        if (!refresh) photoUploadAvailability.atOpening(state, () => checkAvailability(true));
+      }
+
+      function loadHeicDecoder() {
+        if (!heicDecoder) {
+          heicDecoder = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+            script.integrity = 'sha384-f0j56i/85T2+bZ9Y5sSaw7lvxHImEr3LuncAm2tNkfvJdhfcNBPj7ES//QWvXCYC';
+            script.crossOrigin = 'anonymous';
+            script.onload = () => typeof window.HeicTo === 'function'
+              ? resolve(window.HeicTo)
+              : reject(new Error('El conversor no está disponible.'));
+            script.onerror = () => {
+              script.remove();
+              reject(new Error('No se pudo cargar el conversor.'));
+            };
+            document.head.append(script);
+          }).catch((error) => {
+            heicDecoder = undefined;
+            throw error;
+          });
+        }
+        return heicDecoder;
+      }
+
+      async function decodeImage(file) {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.src = url;
+        try {
+          await image.decode();
+          return image;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function prepareJpeg(photo) {
+        const file = photo.file;
+        const isHeic = /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf](?:-sequence)?$/i.test(file.type);
+        const supported = /\.(jpe?g|png|webp)$/i.test(file.name) || /^image\/(jpeg|png|webp)$/i.test(file.type);
+        if (!isHeic && !supported) throw new Error('Elige una foto JPEG, PNG, WebP o HEIC.');
+
+        let image;
+        try {
+          image = await decodeImage(file);
+        } catch (error) {
+          if (!isHeic) throw error;
+          const convert = await loadHeicDecoder();
+          image = await decodeImage(await convert({ blob: file, type: 'image/jpeg', quality: 0.9 }));
+        }
+
+        const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        try {
+          const context = canvas.getContext('2d', { alpha: false });
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.86, 0.72, 0.58]) {
+            const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (jpeg?.type !== 'image/jpeg' || jpeg.size === 0 || jpeg.size > maxJpegBytes) continue;
+            if (!photo.hasThumbnail) {
+              const thumbnailScale = Math.min(1, 320 / Math.max(image.naturalWidth, image.naturalHeight));
+              canvas.width = Math.max(1, Math.round(image.naturalWidth * thumbnailScale));
+              canvas.height = Math.max(1, Math.round(image.naturalHeight * thumbnailScale));
+              context.fillStyle = '#fff';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              context.drawImage(image, 0, 0, canvas.width, canvas.height);
+              const thumbnail = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.7));
+              if (thumbnail) {
+                setPreview(photo, thumbnail);
+                photo.hasThumbnail = true;
+              }
+            }
+            return jpeg;
+          }
+          throw new Error('No se pudo preparar un JPEG de hasta 5 MB.');
+        } finally {
+          canvas.width = canvas.height = 1;
+        }
+      }
+
+      function removePreview(photo) {
+        if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
+        photo.item.remove();
+      }
+
+      function setPreview(photo, blob) {
+        if (photo.previewUrl) URL.revokeObjectURL(photo.previewUrl);
+        photo.previewUrl = URL.createObjectURL(blob);
+        photo.image.src = photo.previewUrl;
+        photo.image.hidden = false;
+      }
+
+      function createPreview(file) {
+        const item = byId('preview-template').content.firstElementChild.cloneNode(true);
+        const image = item.querySelector('img');
+        const status = item.querySelector('.preview__status');
+        const progress = item.querySelector('progress');
+        const remove = item.querySelector('button');
+        const photo = { file, item, image, status, progress, remove, fileName: `foto-${crypto.randomUUID()}.jpg` };
+        item.querySelector('.preview__name').textContent = file.name;
+        remove.setAttribute('aria-label', `Quitar ${file.name}`);
+        progress.setAttribute('aria-label', `Progreso de ${file.name}`);
+        image.addEventListener('error', () => { image.hidden = true; });
+        remove.addEventListener('click', () => {
+          photos = photos.filter((selected) => selected !== photo);
+          removePreview(photo);
+          updateControls();
+          if (!photos.length) showUploadStatus('');
+          else if (uploadStarted) showUploadResult();
+        });
+        showStatus(status, 'Seleccionada');
+        previews.append(item);
+        setPreview(photo, file);
+        return photo;
+      }
+
+      byId('choose-photos').addEventListener('click', () => input.click());
+      input.addEventListener('change', () => {
+        const selection = Array.from(input.files);
+        input.value = '';
+        if (!selection.length || busy) return;
+        if (selection.length > maxPhotos) {
+          showUploadStatus(`Elige hasta ${maxPhotos} fotos en una sola selección.`, true);
+          return;
+        }
+
+        photos.forEach(removePreview);
+        photos = selection.map(createPreview);
+        uploadStarted = false;
+        updateControls();
+        showUploadStatus('');
+      });
+
+      async function requestUploadUrls(batch, name) {
+        try {
+          const response = await fetch(`${api}/media/presigned-urls`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              guestName: name,
+              files: batch.map((photo) => ({
+                fileName: photo.fileName,
+                contentType: photo.jpeg.type,
+                sizeBytes: photo.jpeg.size
+              }))
+            }),
+            signal: AbortSignal.timeout(80_000)
+          });
+          if (response.status === 403) return 'La subida de fotos está cerrada en este momento.';
+          if (response.status === 429) return 'Se alcanzó el límite de solicitudes. Espera un minuto y reintenta.';
+          if (!response.ok) return 'No se pudo preparar la subida. Inténtalo de nuevo.';
+
+          const { uploads } = await response.json();
+          if (!Array.isArray(uploads) || uploads.length !== batch.length) return 'Faltan enlaces de subida. Reintenta.';
+          const tickets = uploads.map((item) => ({
+            uploadUrl: safeUrl(item?.uploadUrl),
+            expiresAt: Date.now() + Number(item?.expiresInSeconds) * 1000
+          }));
+          if (tickets.some(({ uploadUrl, expiresAt }) => !uploadUrl || !(expiresAt > Date.now()))) {
+            return 'El servidor devolvió enlaces de subida inválidos. Reintenta.';
+          }
+          batch.forEach((photo, index) => {
+            Object.assign(photo, tickets[index], { signedSize: photo.jpeg.size });
+          });
+          return '';
+        } catch {
+          return 'Render no respondió. Intenta subir las fotos de nuevo.';
+        }
+      }
+
+      function safeUrl(value) {
+        if (typeof value !== 'string') return null;
+        try {
+          const url = new URL(value);
+          if (url.protocol === 'https:' || (local && url.origin === api)) return url.href;
+        } catch {
+          // El listado puede contener una URL antigua o incompleta.
+        }
+        return null;
+      }
+
+      function putPhoto(photo) {
+        return new Promise((resolve) => {
+          const request = new XMLHttpRequest();
+          request.open('PUT', photo.uploadUrl);
+          request.timeout = 90_000;
+          request.setRequestHeader('Content-Type', photo.jpeg.type);
+          request.upload.onprogress = (event) => {
+            if (event.lengthComputable) photo.progress.value = Math.round(event.loaded / event.total * 100);
+          };
+          request.onloadend = () => resolve(request.status);
+          request.send(photo.jpeg);
+        });
+      }
+
+      function hasCurrentTicket(photo) {
+        return photo.uploadUrl && photo.expiresAt > Date.now() && photo.signedSize === photo.jpeg.size;
+      }
+
+      async function uploadBatch(batch, name, batchNumber, totalBatches) {
+        const prepared = [];
+        showUploadStatus(`Preparando tanda ${batchNumber} de ${totalBatches}…`);
+        try {
+          for (const [index, photo] of batch.entries()) {
+            showStatus(photo.status, 'Preparando…');
+            try {
+              photo.jpeg = await prepareJpeg(photo);
+              prepared.push(photo);
+              showStatus(photo.status, 'Lista para subir');
+            } catch {
+              showStatus(photo.status, 'No se pudo preparar esta foto.', true);
+            }
+            showUploadStatus(`Preparando tanda ${batchNumber} de ${totalBatches} · ${index + 1} de ${batch.length} revisadas`);
+          }
+
+          const unsigned = prepared.filter((photo) => !hasCurrentTicket(photo));
+          if (unsigned.length) {
+            showUploadStatus(`Conectando para subir la tanda ${batchNumber} de ${totalBatches}…`);
+            const error = await requestUploadUrls(unsigned, name);
+            if (error) return error;
+          }
+
+          if (prepared.length) showUploadStatus(`Subiendo tanda ${batchNumber} de ${totalBatches}…`);
+          let next = 0;
+          async function uploadNext() {
+            while (next < prepared.length) {
+              const photo = prepared[next++];
+              if (!hasCurrentTicket(photo)) {
+                showStatus(photo.status, 'El permiso caducó. Puedes reintentar.', true);
+                continue;
+              }
+              photo.progress.value = 0;
+              photo.progress.hidden = false;
+              showStatus(photo.status, 'Subiendo…');
+              const status = await putPhoto(photo).catch(() => 0);
+              photo.progress.hidden = true;
+              photo.uploaded = status >= 200 && status < 300;
+              if (status === 403) photo.uploadUrl = null;
+              if (photo.uploaded) {
+                photo.file = null;
+                photo.remove.hidden = true;
+                updateProgress();
+              }
+              showStatus(photo.status, photo.uploaded ? 'Subida' : 'No se pudo subir. Puedes reintentar.', !photo.uploaded);
+            }
+          }
+
+          await Promise.all(Array.from({ length: Math.min(maxParallelUploads, prepared.length) }, uploadNext));
+          return '';
+        } finally {
+          for (const photo of batch) photo.jpeg = null;
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy || !uploadAvailable) return;
+        const name = guestName.value.trim();
+        if (!name) {
+          showUploadStatus('Escribe tu nombre para continuar.', true);
+          guestName.focus();
+          return;
+        }
+        const pending = photos.filter((photo) => !photo.uploaded);
+        if (!pending.length) return;
+
+        busy = true;
+        uploadStarted = true;
+        updateControls();
+        let stopped = '';
+        const totalBatches = Math.ceil(pending.length / signingBatchSize);
+
+        try {
+          for (let index = 0; index < pending.length; index += signingBatchSize) {
+            const batch = pending.slice(index, index + signingBatchSize);
+            stopped = await uploadBatch(batch, name, index / signingBatchSize + 1, totalBatches);
+            if (stopped) break;
+          }
+        } finally {
+          busy = false;
+          updateControls();
+        }
+
+        showUploadResult(stopped);
+      });
+
+      function showMorePhotos() {
+        for (const url of galleryUrls.slice(renderedPhotos, renderedPhotos + galleryPageSize)) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          const image = document.createElement('img');
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          image.src = url;
+          image.alt = `Abrir foto ${++renderedPhotos} de la boda`;
+          image.loading = 'lazy';
+          link.append(image);
+          item.append(link);
+          galleryGrid.append(item);
+        }
+        galleryGrid.hidden = renderedPhotos === 0;
+        galleryMore.hidden = renderedPhotos >= galleryUrls.length;
+      }
+
+      async function loadGallery() {
+        galleryButton.disabled = true;
+        showStatus(galleryStatus, 'Cargando la galería…');
+        try {
+          const response = await fetch(`${api}/media`, { signal: AbortSignal.timeout(80_000) });
+          if (!response.ok) throw new Error('No se pudo cargar la galería.');
+          const urls = await response.json();
+          if (!Array.isArray(urls)) throw new Error('Se esperaba un listado de fotos.');
+          galleryUrls = [...new Set(urls.map(safeUrl).filter(Boolean))];
+          renderedPhotos = 0;
+          galleryGrid.replaceChildren();
+          showMorePhotos();
+          galleryLoaded = true;
+          showStatus(galleryStatus, galleryUrls.length ? '' : 'Todavía no hay fotos compartidas.');
+        } catch {
+          showStatus(galleryStatus, 'No se pudo cargar la galería. Puedes reintentar.', true);
+        } finally {
+          galleryButton.textContent = galleryLoaded ? 'Actualizar fotos' : 'Reintentar';
+          galleryButton.disabled = false;
+        }
+      }
+
+      function requestGallery() {
+        galleryRequest ??= loadGallery().finally(() => { galleryRequest = undefined; });
+        return galleryRequest;
+      }
+
+      byId('open-gallery').addEventListener('click', () => { if (!galleryLoaded) requestGallery(); });
+      galleryButton.addEventListener('click', requestGallery);
+      galleryMore.addEventListener('click', showMorePhotos);
+      availabilityRetry.addEventListener('click', () => checkAvailability(true));
+      checkAvailability();
+      if (location.hash === '#galeria') requestGallery();
+    })();
+  </script>
+</body>
+</html>
