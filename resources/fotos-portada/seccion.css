@@ -81,7 +81,7 @@
   padding: 0 1rem;
   font-size: clamp(2.4rem, 6.7vw, 4.25rem);
   font-weight: 400;
-  line-height: .98;
+  line-height: 1.16;
 }
 
 .photo-invite__script {
